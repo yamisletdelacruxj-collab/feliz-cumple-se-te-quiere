@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxia Azul 3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      background-color: #01040f;
+      color: white;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #btn-menu {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      z-index: 20;
+      background: rgba(14, 116, 244, 0.85);
+      color: white;
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+    }
+
+    #panel {
+      position: fixed;
+      top: 64px;
+      right: 15px;
+      width: 280px;
+      z-index: 20;
+      background: rgba(6, 15, 38, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 15px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      transition: all 0.25s ease;
+    }
+
+    #panel.oculto {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    #panel h3 {
+      font-size: 15px;
+      text-align: center;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      margin-bottom: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .btn-azul {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: white;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-foto {
+      display: block;
+      width: 100%;
+      padding: 9px;
+      text-align: center;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #ayuda-gestos {
+      position: fixed;
+      bottom: 14px;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+      font-size: 12px;
+      color: rgba(186, 230, 253, 0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <button id="btn-menu">✨ Editar texto / imagen</button>
+
+  <div id="panel" class="oculto">
+    <h3>💙 Personalizar Galaxia Azul</h3>
+    <input type="text" id="input-frase" placeholder="Escribe una frase para que flote..." maxlength="40">
+    <button class="btn-azul" id="btn-agregar-frase">➕ Poner texto en órbita</button>
+
+    <label class="btn-foto" for="input-foto">🖼️ Poner imagen en órbita</label>
+    <input type="file" id="input-foto" accept="image/*">
+  </div>
+
+  <div id="ayuda-gestos">Arrastra con el dedo o mouse para girar en 360° • Haz zoom para acercarte</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x01040f, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 14, 34);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.9;
+    controls.minDistance = 8;
+    controls.maxDistance = 80;
+
+    // 1. CORAZÓN GIGANTE EN TONOS AZUL CELESTE Y ZAFIRO
+    const heartParticlesCount = 4800;
+    const heartGeo = new THREE.BufferGeometry();
+    const heartPos = new Float32Array(heartParticlesCount * 3);
+    const heartColors = new Float32Array(heartParticlesCount * 3);
+
+    const colorCentro = new THREE.Color('#e0f2fe');
+    const colorBorde = new THREE.Color('#0284c7');
+
+    let idx = 0;
+    while (idx < heartParticlesCount) {
+      const t = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.45);
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      const z = (Math.random() - 0.5) * 7 * (1 - r * 0.5);
+
+      const scale = 0.34 * r;
+      heartPos[idx * 3] = x * scale;
+      heartPos[idx * 3 + 1] = y * scale + 1.5;
+      heartPos[idx * 3 + 2] = z * scale * 2.2;
+
+      const c = colorCentro.clone().lerp(colorBorde, r);
+      heartColors[idx * 3] = c.r;
+      heartColors[idx * 3 + 1] = c.g;
+      heartColors[idx * 3 + 2] = c.b;
+      idx++;
+    }
+
+    heartGeo.setAttribute('position', new THREE.BufferAttribute(heartPos, 3));
+    heartGeo.setAttribute('color', new THREE.BufferAttribute(heartColors, 3));
+
+    const heartMat = new THREE.PointsMaterial({
+      size: 0.24,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    const corazonMesh = new THREE.Points(heartGeo, heartMat);
+    scene.add(corazonMesh);
+
+    // 2. GALAXIA ESPIRAL EN AZUL CIAN Y AZUL REY
+    const galaxyCount = 8500;
+    const galaxyGeo = new THREE.BufferGeometry();
+    const galaxyPos = new Float32Array(galaxyCount * 3);
+    const galaxyCol = new Float32Array(galaxyCount * 3);
+
+    const colorInterior = new THREE.Color('#38bdf8');
+    const colorExterior = new THREE.Color('#1d4ed8');
+    const brazos = 5;
+
+    for (let i = 0; i < galaxyCount; i++) {
+      const radio = 6 + Math.random() * 28;
+      const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
+      const giro = radio * 0.24;
+
+      const dispX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.8;
+      const dispY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.4;
+      const dispZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.8;
+
+      galaxyPos[i * 3] = Math.cos(anguloBrazo + giro) * radio + dispX;
+      galaxyPos[i * 3 + 1] = dispY - 1.5;
+      galaxyPos[i * 3 + 2] = Math.sin(anguloBrazo + giro) * radio + dispZ;
+
+      const mixColor = colorInterior.clone().lerp(colorExterior, (radio - 6) / 28);
+      galaxyCol[i * 3] = mixColor.r;
+      galaxyCol[i * 3 + 1] = mixColor.g;
+      galaxyCol[i * 3 + 2] = mixColor.b;
+    }
+
+    galaxyGeo.setAttribute('position', new THREE.BufferAttribute(galaxyPos, 3));
+    galaxyGeo.setAttribute('color', new THREE.BufferAttribute(galaxyCol, 3));
+
+    const galaxyMat = new THREE.PointsMaterial({
+      size: 0.2,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    const galaxiaPoints = new THREE.Points(galaxyGeo, galaxyMat);
+    scene.add(galaxiaPoints);
+
+    // 3. FRASES E IMÁGENES EN ÓRBITA
+    const objetosOrbitando = [];
+
+    function crearSpriteTexto(mensaje) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.28)';
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(16, 20, 480, 88, 40);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 34px Segoe UI, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#0ea5e9';
+      ctx.shadowBlur = 14;
+      ctx.fillText(mensaje, 256, 64);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(7.5, 1.9, 1);
+
+      agregarAOrbita(sprite);
+    }
+
+    function crearSpriteImagen(urlImagen) {
+      const loader = new THREE.TextureLoader();
+      loader.load(urlImagen, (tex) => {
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+        const sprite = new THREE.Sprite(mat);
+        const aspecto = tex.image.width / tex.image.height;
+        sprite.scale.set(4.2 * aspecto, 4.2, 1);
+        agregarAOrbita(sprite);
+      });
+    }
+
+    function agregarAOrbita(sprite) {
+      const radioOrbita = 10 + Math.random() * 14;
+      const anguloInicial = Math.random() * Math.PI * 2;
+      const altura = (Math.random() - 0.5) * 8;
+      const velocidad = 0.004 + Math.random() * 0.005;
+
+      sprite.position.set(
+        Math.cos(anguloInicial) * radioOrbita,
+        altura,
+        Math.sin(anguloInicial) * radioOrbita
+      );
+
+      scene.add(sprite);
+      objetosOrbitando.push({
+        mesh: sprite,
+        radio: radioOrbita,
+        angulo: anguloInicial,
+        altura: altura,
+        velocidad: velocidad
+      });
+    }
+
+    crearSpriteTexto('💙 Eres mi universo');
+    crearSpriteTexto('✨ Siempre juntos');
+    crearSpriteTexto('🌌 Mi lugar favorito');
+
+    const btnMenu = document.getElementById('btn-menu');
+    const panel = document.getElementById('panel');
+    const inputFrase = document.getElementById('input-frase');
+    const btnAgregarFrase = document.getElementById('btn-agregar-frase');
+    const inputFoto = document.getElementById('input-foto');
+
+    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
+
+    btnAgregarFrase.addEventListener('click', () => {
+      const txt = inputFrase.value.trim();
+      if (!txt) return;
+      crearSpriteTexto(txt);
+      inputFrase.value = '';
+    });
+
+    inputFoto.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => crearSpriteImagen(ev.target.result);
+      reader.readAsDataURL(file);
+      inputFoto.value = '';
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      const pulso = 1 + Math.sin(elapsed * 4.2) * 0.09;
+      corazonMesh.scale.set(pulso, pulso, pulso);
+      corazonMesh.rotation.y = Math.sin(elapsed * 0.8) * 0.35;
+
+      galaxiaPoints.rotation.y = elapsed * 0.18;
+
+      for (const item of objetosOrbitando) {
+        item.angulo += item.velocidad;
+        item.mesh.position.x = Math.cos(item.angulo) * item.radio;
+        item.mesh.position.z = Math.sin(item.angulo) * item.radio;
+        item.mesh.position.y = item.altura + Math.sin(elapsed * 2 + item.angulo) * 0.6;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
