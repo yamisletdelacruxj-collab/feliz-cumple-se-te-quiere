@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>¡Feliz Cumple! Se te quiere 💙</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Galaxia Celeste 🩵</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #01040f;
+      background-color: #000003;
       color: white;
       user-select: none;
       touch-action: none;
@@ -33,30 +32,62 @@
       top: 15px;
       right: 15px;
       z-index: 20;
-      background: rgba(14, 116, 244, 0.88);
-      color: white;
-      border: 1px solid rgba(125, 211, 252, 0.6);
-      padding: 10px 16px;
-      border-radius: 30px;
+      background: rgba(125, 211, 252, 0.85);
+      color: #021226;
+      border: 1px solid #ffffff;
+      padding: 9px 15px;
+      border-radius: 25px;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 18px rgba(186, 230, 253, 0.75);
+    }
+
+    #controles-zoom {
+      position: fixed;
+      bottom: 36px;
+      right: 15px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-zoom {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(186, 230, 253, 0.7);
+      background: rgba(5, 16, 36, 0.75);
+      color: #e0f2fe;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    .btn-zoom:active {
+      transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.4);
     }
 
     #panel {
       position: fixed;
-      top: 64px;
+      top: 58px;
       right: 15px;
-      width: 280px;
+      width: 270px;
       z-index: 20;
-      background: rgba(6, 15, 38, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      border-radius: 16px;
-      padding: 15px;
+      background: rgba(5, 16, 36, 0.92);
+      border: 1px solid rgba(186, 230, 253, 0.65);
+      border-radius: 14px;
+      padding: 14px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
       transition: all 0.25s ease;
     }
 
@@ -67,18 +98,18 @@
     }
 
     #panel h3 {
-      font-size: 15px;
+      font-size: 14px;
       text-align: center;
-      color: #7dd3fc;
+      color: #e0f2fe;
       margin-bottom: 10px;
     }
 
     input[type="text"] {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      background: rgba(255, 255, 255, 0.08);
       color: white;
       margin-bottom: 8px;
       font-size: 13px;
@@ -87,28 +118,28 @@
 
     .btn-azul {
       width: 100%;
-      padding: 9px;
+      padding: 8px;
       border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      color: white;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+      color: #021226;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .btn-foto {
       display: block;
       width: 100%;
-      padding: 9px;
+      padding: 8px;
       text-align: center;
-      border: 1px dashed #38bdf8;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #bae6fd;
+      border: 1px dashed #bae6fd;
+      border-radius: 8px;
+      background: rgba(186, 230, 253, 0.16);
+      color: #f0f9ff;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -118,12 +149,12 @@
 
     #ayuda-gestos {
       position: fixed;
-      bottom: 14px;
+      bottom: 10px;
       width: 100%;
       text-align: center;
       z-index: 10;
-      font-size: 12px;
-      color: rgba(186, 230, 253, 0.65);
+      font-size: 11px;
+      color: rgba(224, 242, 254, 0.6);
       pointer-events: none;
     }
   </style>
@@ -132,18 +163,23 @@
 
   <canvas id="galaxia"></canvas>
 
-  <button id="btn-menu">✨ Escribir / Poner Imagen</button>
+  <button id="btn-menu">✨ Agregar texto / imagen</button>
+
+  <div id="controles-zoom">
+    <button class="btn-zoom" id="zoom-in" title="Acercar">+</button>
+    <button class="btn-zoom" id="zoom-out" title="Alejar">−</button>
+  </div>
 
   <div id="panel" class="oculto">
-    <h3>💙 Personalizar Galaxia Azul</h3>
-    <input type="text" id="input-frase" placeholder="Escribe una frase para que flote..." maxlength="40">
-    <button class="btn-azul" id="btn-agregar-frase">➕ Poner texto en órbita</button>
+    <h3>🩵 Personalizar Galaxia</h3>
+    <input type="text" id="input-frase" placeholder="Escribe tu frase aquí..." maxlength="40">
+    <button class="btn-azul" id="btn-agregar-frase">➕ Poner texto en la espiral</button>
 
-    <label class="btn-foto" for="input-foto">🖼️ Poner imagen en órbita</label>
+    <label class="btn-foto" for="input-foto">🖼️ Poner imagen / sticker</label>
     <input type="file" id="input-foto" accept="image/*">
   </div>
 
-  <div id="ayuda-gestos">Arrastra para mover y girar en 360° • Rueda o pellizco para zoom</div>
+  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Pellizca o usa +/− para acercar y alejar</div>
 
   <script>
     const canvas = document.getElementById('galaxia');
@@ -152,78 +188,98 @@
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
-    // Variables de cámara 3D interactiva (arriba, abajo, izquierda, derecha, zoom)
-    let rotX = 0.42;
-    let rotY = 0;
-    let zoom = 1;
-    let offsetX = 0;
-    let offsetY = 0;
+    let rotX = 0.62;
+    let rotY = 0.25;
+    let panX = 0;
+    let panY = 0;
+    let zoom = 1.15;
+    let targetZoom = 1.15;
+
     let arrastrando = false;
+    let modoDesplazar = false;
     let ultimoX = 0;
     let ultimoY = 0;
+    let distanciaPellizcoInicial = null;
+    let zoomInicialPellizco = 1.15;
 
-    // 1. PARTÍCULAS DEL CORAZÓN GIGANTE EN 3D
-    const corazonParticulas = [];
-    for (let i = 0; i < 2400; i++) {
-      const t = Math.random() * Math.PI * 2;
-      const r = Math.pow(Math.random(), 0.45);
-      const x = 16 * Math.pow(Math.sin(t), 3) * r * 5.2;
-      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r * 5.2 - 15;
-      const z = (Math.random() - 0.5) * 45 * (1 - r * 0.4);
-
-      corazonParticulas.push({
-        x, y, z,
-        color: r < 0.55 ? '#e0f2fe' : '#0284c7',
-        size: Math.random() * 2 + 1
+    // 1. CIELO NEGRO CON ESTRELLAS BLANCAS Y CELESTES NÍTIDAS
+    const estrellasFondo = [];
+    for (let i = 0; i < 520; i++) {
+      estrellasFondo.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 1.9 + 0.5,
+        fase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
       });
     }
 
-    // 2. PARTÍCULAS DE LA GALAXIA ESPIRAL EN 3D
-    const galaxiaParticulas = [];
-    const brazos = 5;
+    // 2. CORAZÓN HUECO DE BORDE GRUESO EN AZUL CELESTE CLARITO Y BLANCO
+    const corazonParticulas = [];
     for (let i = 0; i < 3800; i++) {
-      const radio = 75 + Math.random() * 280;
+      const t = Math.random() * Math.PI * 2;
+      const grosor = 0.76 + Math.pow(Math.random(), 0.65) * 0.30;
+      const escalaBase = 4.6;
+      const x = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
+      const z = (Math.random() - 0.5) * 26;
+
+      const coloresCorazon = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+      corazonParticulas.push({
+        x, y, z,
+        color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
+        size: Math.random() * 2.2 + 0.8
+      });
+    }
+
+    // 3. BRAZOS ESPIRALES GIGANTES Y MUY ANCHOS QUE OCUPAN TODA LA PANTALLA
+    const galaxiaParticulas = [];
+    const brazos = 4;
+    const totalParticulas = 18000;
+
+    for (let i = 0; i < totalParticulas; i++) {
+      const progreso = Math.pow(Math.random(), 0.7);
+      const radio = 50 + progreso * 780;
       const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
-      const giro = radio * 0.014;
-      const disp = (Math.random() - 0.5) * 0.65;
-      const angulo = anguloBrazo + giro + disp;
+      const giro = radio * 0.0095;
+
+      const anchoBrazo = (0.38 + progreso * 0.65);
+      const dispAngular = (Math.random() - 0.5) * anchoBrazo + (Math.random() - 0.5) * 0.35;
+      const angulo = anguloBrazo + giro + dispAngular;
+
+      const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#a5f3fc'];
+      const color = paleta[Math.floor(Math.random() * paleta.length)];
 
       galaxiaParticulas.push({
         radio,
         angulo,
-        y: (Math.random() - 0.5) * 18 + 25,
-        vel: 0.003 + (1 / (radio + 30)) * 0.35,
-        color: radio < 180 ? '#38bdf8' : '#1d4ed8',
-        size: Math.random() * 2 + 0.8
+        y: (Math.random() - 0.5) * 18 + 38,
+        vel: 0.002,
+        color,
+        size: Math.random() * 1.9 + 0.6
       });
     }
 
-    // 3. FRASES E IMÁGENES EN ÓRBITA 3D
-    const orbitantes = [
-      { tipo: 'texto', contenido: '🎂 ¡Feliz Cumpleaños!', angulo: 0, radio: 195, y: -35, vel: 0.006 },
-      { tipo: 'texto', contenido: '💙 Se te quiere mucho', angulo: 2.1, radio: 220, y: 15, vel: 0.005 },
-      { tipo: 'texto', contenido: '✨ Que cumplas muchos más', angulo: 4.2, radio: 205, y: -10, vel: 0.0055 }
-    ];
+    // Lista limpia lista para que agregues tus propios textos e imágenes
+    const coloresTexto = ['#f0f9ff', '#ffffff', '#bae6fd', '#7dd3fc', '#a5f3fc', '#e0f2fe'];
+    const elementosEspiral = [];
 
-    // Proyección 3D a 2D
     function proyectar(x, y, z) {
-      // Rotación en Y
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const x1 = x * cosY - z * sinY;
       const z1 = z * cosY + x * sinY;
 
-      // Rotación en X
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
       const y2 = y * cosX - z1 * sinX;
       const z2 = z1 * cosX + y * sinX;
 
-      const fov = 550 * zoom;
-      const escala = fov / (fov + z2 + 350);
+      const fov = 620 * zoom;
+      const escala = fov / (fov + z2 + 340);
       return {
-        x: width / 2 + offsetX + x1 * escala,
-        y: height / 2 + offsetY + y2 * escala,
+        x: width / 2 + panX + x1 * escala,
+        y: height / 2 + panY + y2 * escala,
         escala,
         z: z2
       };
@@ -232,84 +288,97 @@
     let tiempo = 0;
     function animar() {
       tiempo += 0.04;
-      ctx.fillStyle = 'rgba(1, 4, 15, 0.35)';
+      zoom += (targetZoom - zoom) * 0.14;
+
+      ctx.fillStyle = 'rgba(0, 0, 3, 0.45)';
       ctx.fillRect(0, 0, width, height);
 
-      if (!arrastrando) {
-        rotY += 0.0035;
+      for (const ef of estrellasFondo) {
+        const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
+        ctx.fillStyle = ef.color;
+        ctx.globalAlpha = Math.max(0.2, alpha);
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (!arrastrando && distanciaPellizcoInicial === null) {
+        rotY += 0.0022;
       }
 
-      const latido = 1 + Math.sin(tiempo * 1.8) * 0.08;
-      const listaRender = [];
+      const centro = proyectar(0, -25, 0);
+      if (centro.escala > 0) {
+        const glowR = 140 * centro.escala;
+        const grad = ctx.createRadialGradient(centro.x, centro.y, 5, centro.x, centro.y, glowR);
+        grad.addColorStop(0, 'rgba(186, 230, 253, 0.28)');
+        grad.addColorStop(1, 'rgba(0, 0, 3, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(centro.x, centro.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Agregar partículas de la galaxia
+      const latido = 1 + Math.sin(tiempo * 2.2) * 0.07;
+
+      // 1. Polvo estelar
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
         const gz = Math.sin(p.angulo) * p.radio;
         const pos = proyectar(gx, p.y, gz);
-        if (pos.escala > 0) {
-          listaRender.push({ tipo: 'punto', pos, color: p.color, size: p.size * pos.escala });
+        if (pos.escala > 0 && pos.x > -30 && pos.x < width + 30 && pos.y > -30 && pos.y < height + 30) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, Math.max(0.55, p.size * pos.escala), 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
-      // Agregar partículas del corazón latiendo
+      // 2. Corazón hueco brillante
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
         if (pos.escala > 0) {
-          listaRender.push({ tipo: 'punto', pos, color: c.color, size: c.size * pos.escala });
-        }
-      }
-
-      // Agregar textos e imágenes en órbita
-      for (const item of orbitantes) {
-        item.angulo += item.vel;
-        const ox = Math.cos(item.angulo) * item.radio;
-        const oz = Math.sin(item.angulo) * item.radio;
-        const oy = item.y + Math.sin(tiempo + item.angulo) * 10;
-        const pos = proyectar(ox, oy, oz);
-        if (pos.escala > 0) {
-          listaRender.push({ tipo: item.tipo, item, pos });
-        }
-      }
-
-      // Ordenar por profundidad (lo más lejano se dibuja primero)
-      listaRender.sort((a, b) => b.pos.z - a.pos.z);
-
-      for (const el of listaRender) {
-        if (el.tipo === 'punto') {
-          ctx.fillStyle = el.color;
+          ctx.fillStyle = c.color;
           ctx.beginPath();
-          ctx.arc(el.pos.x, el.pos.y, Math.max(0.6, el.size), 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, Math.max(0.75, c.size * pos.escala), 0, Math.PI * 2);
           ctx.fill();
-        } else if (el.tipo === 'texto') {
+        }
+      }
+
+      // 3. Frases e imágenes que agregues
+      const renderItems = [];
+      for (const item of elementosEspiral) {
+        item.angulo += item.vel;
+        const ix = Math.cos(item.angulo) * item.radio;
+        const iz = Math.sin(item.angulo) * item.radio;
+        const pos = proyectar(ix, item.y, iz);
+        if (pos.escala > 0) {
+          renderItems.push({ item, pos });
+        }
+      }
+
+      renderItems.sort((a, b) => b.pos.z - a.pos.z);
+
+      for (const el of renderItems) {
+        if (el.item.tipo === 'texto') {
           ctx.save();
           ctx.translate(el.pos.x, el.pos.y);
           ctx.scale(el.pos.escala, el.pos.escala);
-          ctx.font = 'bold 18px Segoe UI, sans-serif';
-          const ancho = ctx.measureText(el.item.contenido).width + 28;
-          ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(-ancho / 2, -18, ancho, 36, 18);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 15px Segoe UI, sans-serif';
+          ctx.fillStyle = el.item.color;
+          ctx.shadowColor = '#bae6fd';
+          ctx.shadowBlur = 9;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(el.item.contenido, 0, 1);
+          ctx.fillText(el.item.contenido, 0, 0);
           ctx.restore();
-        } else if (el.tipo === 'imagen' && el.item.img.complete) {
+        } else if (el.item.tipo === 'imagen' && el.item.img.complete) {
           ctx.save();
           ctx.translate(el.pos.x, el.pos.y);
           ctx.scale(el.pos.escala, el.pos.escala);
-          const w = 95;
+          const w = 65;
           const h = (el.item.img.height / el.item.img.width) * w;
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4);
           ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
           ctx.restore();
         }
@@ -318,28 +387,98 @@
       requestAnimationFrame(animar);
     }
 
-    // Controles táctiles y de mouse (arriba, abajo, izquierda, derecha, zoom)
-    canvas.addEventListener('pointerdown', (e) => {
+    // --- CONTROLES DE MOUSE ---
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    canvas.addEventListener('mousedown', (e) => {
       arrastrando = true;
+      modoDesplazar = (e.button === 2 || e.shiftKey);
       ultimoX = e.clientX;
       ultimoY = e.clientY;
     });
 
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener('mousemove', (e) => {
       if (!arrastrando) return;
       const dx = e.clientX - ultimoX;
       const dy = e.clientY - ultimoY;
-      rotY += dx * 0.008;
-      rotX += dy * 0.008;
+      if (modoDesplazar) {
+        panX += dx;
+        panY += dy;
+      } else {
+        rotY += dx * 0.008;
+        rotX += dy * 0.008;
+      }
       ultimoX = e.clientX;
       ultimoY = e.clientY;
     });
 
-    window.addEventListener('pointerup', () => arrastrando = false);
+    window.addEventListener('mouseup', () => {
+      arrastrando = false;
+      modoDesplazar = false;
+    });
 
     canvas.addEventListener('wheel', (e) => {
-      zoom += e.deltaY * -0.001;
-      zoom = Math.min(Math.max(0.4, zoom), 2.5);
+      e.preventDefault();
+      targetZoom += e.deltaY * -0.0018;
+      targetZoom = Math.min(Math.max(0.3, targetZoom), 5.0);
+    }, { passive: false });
+
+    // --- CONTROLES TÁCTILES ---
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        arrastrando = true;
+        ultimoX = e.touches[0].clientX;
+        ultimoY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        arrastrando = false;
+        distanciaPellizcoInicial = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        zoomInicialPellizco = targetZoom;
+        ultimoX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        ultimoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && arrastrando) {
+        const dx = e.touches[0].clientX - ultimoX;
+        const dy = e.touches[0].clientY - ultimoY;
+        rotY += dx * 0.0085;
+        rotX += dy * 0.0085;
+        ultimoX = e.touches[0].clientX;
+        ultimoY = e.touches[0].clientY;
+      } else if (e.touches.length === 2 && distanciaPellizcoInicial !== null) {
+        const distActual = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const factor = distActual / distanciaPellizcoInicial;
+        targetZoom = Math.min(Math.max(0.3, zoomInicialPellizco * factor), 5.0);
+
+        const centroX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const centroY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        panX += centroX - ultimoX;
+        panY += centroY - ultimoY;
+        ultimoX = centroX;
+        ultimoY = centroY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      arrastrando = false;
+      distanciaPellizcoInicial = null;
+    });
+
+    // --- BOTONES + Y - DE ZOOM ---
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      targetZoom = Math.min(targetZoom + 0.5, 5.0);
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      targetZoom = Math.max(targetZoom - 0.5, 0.3);
     });
 
     window.addEventListener('resize', () => {
@@ -347,7 +486,7 @@
       height = canvas.height = window.innerHeight;
     });
 
-    // Controles del botón para escribir y poner imágenes
+    // --- PANEL DE EDICIÓN ---
     const btnMenu = document.getElementById('btn-menu');
     const panel = document.getElementById('panel');
     const inputFrase = document.getElementById('input-frase');
@@ -359,13 +498,15 @@
     btnAgregarFrase.addEventListener('click', () => {
       const txt = inputFrase.value.trim();
       if (!txt) return;
-      orbitantes.push({
+      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
+      elementosEspiral.push({
         tipo: 'texto',
         contenido: txt,
+        radio: 120 + Math.random() * 450,
         angulo: Math.random() * Math.PI * 2,
-        radio: 170 + Math.random() * 80,
-        y: (Math.random() - 0.5) * 90,
-        vel: 0.004 + Math.random() * 0.004
+        y: 26 + (Math.random() - 0.5) * 18,
+        vel: 0.002,
+        color: colorAleatorio
       });
       inputFrase.value = '';
     });
@@ -377,13 +518,13 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.src = ev.target.result;
-        orbitantes.push({
+        elementosEspiral.push({
           tipo: 'imagen',
           img,
+          radio: 120 + Math.random() * 450,
           angulo: Math.random() * Math.PI * 2,
-          radio: 170 + Math.random() * 80,
-          y: (Math.random() - 0.5) * 90,
-          vel: 0.004 + Math.random() * 0.004
+          y: 20,
+          vel: 0.002
         });
       };
       reader.readAsDataURL(file);
