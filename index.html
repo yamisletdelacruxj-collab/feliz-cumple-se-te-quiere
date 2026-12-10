@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galaxia Azul 3D</title>
+  <title>¡Feliz Cumple! Se te quiere 💙</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,9 +18,11 @@
       background-color: #01040f;
       color: white;
       user-select: none;
+      touch-action: none;
     }
 
-    #canvas-container {
+    canvas {
+      display: block;
       position: fixed;
       inset: 0;
       z-index: 1;
@@ -30,16 +33,16 @@
       top: 15px;
       right: 15px;
       z-index: 20;
-      background: rgba(14, 116, 244, 0.85);
+      background: rgba(14, 116, 244, 0.88);
       color: white;
-      border: 1px solid rgba(125, 211, 252, 0.5);
+      border: 1px solid rgba(125, 211, 252, 0.6);
       padding: 10px 16px;
       border-radius: 30px;
       font-weight: bold;
       font-size: 13px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
     }
 
     #panel {
@@ -48,12 +51,12 @@
       right: 15px;
       width: 280px;
       z-index: 20;
-      background: rgba(6, 15, 38, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(6, 15, 38, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.5);
       border-radius: 16px;
       padding: 15px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
       transition: all 0.25s ease;
     }
 
@@ -74,8 +77,8 @@
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(125, 211, 252, 0.3);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(255, 255, 255, 0.1);
       color: white;
       margin-bottom: 8px;
       font-size: 13px;
@@ -102,7 +105,7 @@
       text-align: center;
       border: 1px dashed #38bdf8;
       border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(56, 189, 248, 0.15);
       color: #bae6fd;
       font-weight: bold;
       font-size: 13px;
@@ -120,16 +123,16 @@
       text-align: center;
       z-index: 10;
       font-size: 12px;
-      color: rgba(186, 230, 253, 0.55);
+      color: rgba(186, 230, 253, 0.65);
       pointer-events: none;
     }
   </style>
 </head>
 <body>
 
-  <div id="canvas-container"></div>
+  <canvas id="galaxia"></canvas>
 
-  <button id="btn-menu">✨ Editar texto / imagen</button>
+  <button id="btn-menu">✨ Escribir / Poner Imagen</button>
 
   <div id="panel" class="oculto">
     <h3>💙 Personalizar Galaxia Azul</h3>
@@ -140,199 +143,211 @@
     <input type="file" id="input-foto" accept="image/*">
   </div>
 
-  <div id="ayuda-gestos">Arrastra con el dedo o mouse para girar en 360° • Haz zoom para acercarte</div>
+  <div id="ayuda-gestos">Arrastra para mover y girar en 360° • Rueda o pellizco para zoom</div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
-  </script>
+  <script>
+    const canvas = document.getElementById('galaxia');
+    const ctx = canvas.getContext('2d');
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
 
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x01040f, 0.012);
+    // Variables de cámara 3D interactiva (arriba, abajo, izquierda, derecha, zoom)
+    let rotX = 0.42;
+    let rotY = 0;
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let arrastrando = false;
+    let ultimoX = 0;
+    let ultimoY = 0;
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 14, 34);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.9;
-    controls.minDistance = 8;
-    controls.maxDistance = 80;
-
-    // 1. CORAZÓN GIGANTE EN TONOS AZUL CELESTE Y ZAFIRO
-    const heartParticlesCount = 4800;
-    const heartGeo = new THREE.BufferGeometry();
-    const heartPos = new Float32Array(heartParticlesCount * 3);
-    const heartColors = new Float32Array(heartParticlesCount * 3);
-
-    const colorCentro = new THREE.Color('#e0f2fe');
-    const colorBorde = new THREE.Color('#0284c7');
-
-    let idx = 0;
-    while (idx < heartParticlesCount) {
+    // 1. PARTÍCULAS DEL CORAZÓN GIGANTE EN 3D
+    const corazonParticulas = [];
+    for (let i = 0; i < 2400; i++) {
       const t = Math.random() * Math.PI * 2;
       const r = Math.pow(Math.random(), 0.45);
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      const z = (Math.random() - 0.5) * 7 * (1 - r * 0.5);
+      const x = 16 * Math.pow(Math.sin(t), 3) * r * 5.2;
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r * 5.2 - 15;
+      const z = (Math.random() - 0.5) * 45 * (1 - r * 0.4);
 
-      const scale = 0.34 * r;
-      heartPos[idx * 3] = x * scale;
-      heartPos[idx * 3 + 1] = y * scale + 1.5;
-      heartPos[idx * 3 + 2] = z * scale * 2.2;
-
-      const c = colorCentro.clone().lerp(colorBorde, r);
-      heartColors[idx * 3] = c.r;
-      heartColors[idx * 3 + 1] = c.g;
-      heartColors[idx * 3 + 2] = c.b;
-      idx++;
+      corazonParticulas.push({
+        x, y, z,
+        color: r < 0.55 ? '#e0f2fe' : '#0284c7',
+        size: Math.random() * 2 + 1
+      });
     }
 
-    heartGeo.setAttribute('position', new THREE.BufferAttribute(heartPos, 3));
-    heartGeo.setAttribute('color', new THREE.BufferAttribute(heartColors, 3));
-
-    const heartMat = new THREE.PointsMaterial({
-      size: 0.24,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.95,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-
-    const corazonMesh = new THREE.Points(heartGeo, heartMat);
-    scene.add(corazonMesh);
-
-    // 2. GALAXIA ESPIRAL EN AZUL CIAN Y AZUL REY
-    const galaxyCount = 8500;
-    const galaxyGeo = new THREE.BufferGeometry();
-    const galaxyPos = new Float32Array(galaxyCount * 3);
-    const galaxyCol = new Float32Array(galaxyCount * 3);
-
-    const colorInterior = new THREE.Color('#38bdf8');
-    const colorExterior = new THREE.Color('#1d4ed8');
+    // 2. PARTÍCULAS DE LA GALAXIA ESPIRAL EN 3D
+    const galaxiaParticulas = [];
     const brazos = 5;
-
-    for (let i = 0; i < galaxyCount; i++) {
-      const radio = 6 + Math.random() * 28;
+    for (let i = 0; i < 3800; i++) {
+      const radio = 75 + Math.random() * 280;
       const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
-      const giro = radio * 0.24;
+      const giro = radio * 0.014;
+      const disp = (Math.random() - 0.5) * 0.65;
+      const angulo = anguloBrazo + giro + disp;
 
-      const dispX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.8;
-      const dispY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 1.4;
-      const dispZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.8;
-
-      galaxyPos[i * 3] = Math.cos(anguloBrazo + giro) * radio + dispX;
-      galaxyPos[i * 3 + 1] = dispY - 1.5;
-      galaxyPos[i * 3 + 2] = Math.sin(anguloBrazo + giro) * radio + dispZ;
-
-      const mixColor = colorInterior.clone().lerp(colorExterior, (radio - 6) / 28);
-      galaxyCol[i * 3] = mixColor.r;
-      galaxyCol[i * 3 + 1] = mixColor.g;
-      galaxyCol[i * 3 + 2] = mixColor.b;
+      galaxiaParticulas.push({
+        radio,
+        angulo,
+        y: (Math.random() - 0.5) * 18 + 25,
+        vel: 0.003 + (1 / (radio + 30)) * 0.35,
+        color: radio < 180 ? '#38bdf8' : '#1d4ed8',
+        size: Math.random() * 2 + 0.8
+      });
     }
 
-    galaxyGeo.setAttribute('position', new THREE.BufferAttribute(galaxyPos, 3));
-    galaxyGeo.setAttribute('color', new THREE.BufferAttribute(galaxyCol, 3));
+    // 3. FRASES E IMÁGENES EN ÓRBITA 3D
+    const orbitantes = [
+      { tipo: 'texto', contenido: '🎂 ¡Feliz Cumpleaños!', angulo: 0, radio: 195, y: -35, vel: 0.006 },
+      { tipo: 'texto', contenido: '💙 Se te quiere mucho', angulo: 2.1, radio: 220, y: 15, vel: 0.005 },
+      { tipo: 'texto', contenido: '✨ Que cumplas muchos más', angulo: 4.2, radio: 205, y: -10, vel: 0.0055 }
+    ];
 
-    const galaxyMat = new THREE.PointsMaterial({
-      size: 0.2,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
+    // Proyección 3D a 2D
+    function proyectar(x, y, z) {
+      // Rotación en Y
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      // Rotación en X
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const fov = 550 * zoom;
+      const escala = fov / (fov + z2 + 350);
+      return {
+        x: width / 2 + offsetX + x1 * escala,
+        y: height / 2 + offsetY + y2 * escala,
+        escala,
+        z: z2
+      };
+    }
+
+    let tiempo = 0;
+    function animar() {
+      tiempo += 0.04;
+      ctx.fillStyle = 'rgba(1, 4, 15, 0.35)';
+      ctx.fillRect(0, 0, width, height);
+
+      if (!arrastrando) {
+        rotY += 0.0035;
+      }
+
+      const latido = 1 + Math.sin(tiempo * 1.8) * 0.08;
+      const listaRender = [];
+
+      // Agregar partículas de la galaxia
+      for (const p of galaxiaParticulas) {
+        p.angulo += p.vel;
+        const gx = Math.cos(p.angulo) * p.radio;
+        const gz = Math.sin(p.angulo) * p.radio;
+        const pos = proyectar(gx, p.y, gz);
+        if (pos.escala > 0) {
+          listaRender.push({ tipo: 'punto', pos, color: p.color, size: p.size * pos.escala });
+        }
+      }
+
+      // Agregar partículas del corazón latiendo
+      for (const c of corazonParticulas) {
+        const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
+        if (pos.escala > 0) {
+          listaRender.push({ tipo: 'punto', pos, color: c.color, size: c.size * pos.escala });
+        }
+      }
+
+      // Agregar textos e imágenes en órbita
+      for (const item of orbitantes) {
+        item.angulo += item.vel;
+        const ox = Math.cos(item.angulo) * item.radio;
+        const oz = Math.sin(item.angulo) * item.radio;
+        const oy = item.y + Math.sin(tiempo + item.angulo) * 10;
+        const pos = proyectar(ox, oy, oz);
+        if (pos.escala > 0) {
+          listaRender.push({ tipo: item.tipo, item, pos });
+        }
+      }
+
+      // Ordenar por profundidad (lo más lejano se dibuja primero)
+      listaRender.sort((a, b) => b.pos.z - a.pos.z);
+
+      for (const el of listaRender) {
+        if (el.tipo === 'punto') {
+          ctx.fillStyle = el.color;
+          ctx.beginPath();
+          ctx.arc(el.pos.x, el.pos.y, Math.max(0.6, el.size), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (el.tipo === 'texto') {
+          ctx.save();
+          ctx.translate(el.pos.x, el.pos.y);
+          ctx.scale(el.pos.escala, el.pos.escala);
+          ctx.font = 'bold 18px Segoe UI, sans-serif';
+          const ancho = ctx.measureText(el.item.contenido).width + 28;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-ancho / 2, -18, ancho, 36, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(el.item.contenido, 0, 1);
+          ctx.restore();
+        } else if (el.tipo === 'imagen' && el.item.img.complete) {
+          ctx.save();
+          ctx.translate(el.pos.x, el.pos.y);
+          ctx.scale(el.pos.escala, el.pos.escala);
+          const w = 95;
+          const h = (el.item.img.height / el.item.img.width) * w;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4);
+          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    // Controles táctiles y de mouse (arriba, abajo, izquierda, derecha, zoom)
+    canvas.addEventListener('pointerdown', (e) => {
+      arrastrando = true;
+      ultimoX = e.clientX;
+      ultimoY = e.clientY;
     });
 
-    const galaxiaPoints = new THREE.Points(galaxyGeo, galaxyMat);
-    scene.add(galaxiaPoints);
+    window.addEventListener('pointermove', (e) => {
+      if (!arrastrando) return;
+      const dx = e.clientX - ultimoX;
+      const dy = e.clientY - ultimoY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      ultimoX = e.clientX;
+      ultimoY = e.clientY;
+    });
 
-    // 3. FRASES E IMÁGENES EN ÓRBITA
-    const objetosOrbitando = [];
+    window.addEventListener('pointerup', () => arrastrando = false);
 
-    function crearSpriteTexto(mensaje) {
-      const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 128;
-      const ctx = c.getContext('2d');
+    canvas.addEventListener('wheel', (e) => {
+      zoom += e.deltaY * -0.001;
+      zoom = Math.min(Math.max(0.4, zoom), 2.5);
+    });
 
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.28)';
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(16, 20, 480, 88, 40);
-      ctx.fill();
-      ctx.stroke();
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
 
-      ctx.font = 'bold 34px Segoe UI, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = '#0ea5e9';
-      ctx.shadowBlur = 14;
-      ctx.fillText(mensaje, 256, 64);
-
-      const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-      const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(7.5, 1.9, 1);
-
-      agregarAOrbita(sprite);
-    }
-
-    function crearSpriteImagen(urlImagen) {
-      const loader = new THREE.TextureLoader();
-      loader.load(urlImagen, (tex) => {
-        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-        const sprite = new THREE.Sprite(mat);
-        const aspecto = tex.image.width / tex.image.height;
-        sprite.scale.set(4.2 * aspecto, 4.2, 1);
-        agregarAOrbita(sprite);
-      });
-    }
-
-    function agregarAOrbita(sprite) {
-      const radioOrbita = 10 + Math.random() * 14;
-      const anguloInicial = Math.random() * Math.PI * 2;
-      const altura = (Math.random() - 0.5) * 8;
-      const velocidad = 0.004 + Math.random() * 0.005;
-
-      sprite.position.set(
-        Math.cos(anguloInicial) * radioOrbita,
-        altura,
-        Math.sin(anguloInicial) * radioOrbita
-      );
-
-      scene.add(sprite);
-      objetosOrbitando.push({
-        mesh: sprite,
-        radio: radioOrbita,
-        angulo: anguloInicial,
-        altura: altura,
-        velocidad: velocidad
-      });
-    }
-
-    crearSpriteTexto('💙 Eres mi universo');
-    crearSpriteTexto('✨ Siempre juntos');
-    crearSpriteTexto('🌌 Mi lugar favorito');
-
+    // Controles del botón para escribir y poner imágenes
     const btnMenu = document.getElementById('btn-menu');
     const panel = document.getElementById('panel');
     const inputFrase = document.getElementById('input-frase');
@@ -344,7 +359,14 @@
     btnAgregarFrase.addEventListener('click', () => {
       const txt = inputFrase.value.trim();
       if (!txt) return;
-      crearSpriteTexto(txt);
+      orbitantes.push({
+        tipo: 'texto',
+        contenido: txt,
+        angulo: Math.random() * Math.PI * 2,
+        radio: 170 + Math.random() * 80,
+        y: (Math.random() - 0.5) * 90,
+        vel: 0.004 + Math.random() * 0.004
+      });
       inputFrase.value = '';
     });
 
@@ -352,40 +374,23 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => crearSpriteImagen(ev.target.result);
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.src = ev.target.result;
+        orbitantes.push({
+          tipo: 'imagen',
+          img,
+          angulo: Math.random() * Math.PI * 2,
+          radio: 170 + Math.random() * 80,
+          y: (Math.random() - 0.5) * 90,
+          vel: 0.004 + Math.random() * 0.004
+        });
+      };
       reader.readAsDataURL(file);
       inputFoto.value = '';
     });
 
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-
-      const pulso = 1 + Math.sin(elapsed * 4.2) * 0.09;
-      corazonMesh.scale.set(pulso, pulso, pulso);
-      corazonMesh.rotation.y = Math.sin(elapsed * 0.8) * 0.35;
-
-      galaxiaPoints.rotation.y = elapsed * 0.18;
-
-      for (const item of objetosOrbitando) {
-        item.angulo += item.velocidad;
-        item.mesh.position.x = Math.cos(item.angulo) * item.radio;
-        item.mesh.position.z = Math.sin(item.angulo) * item.radio;
-        item.mesh.position.y = item.altura + Math.sin(elapsed * 2 + item.angulo) * 0.6;
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    animate();
+    animar();
   </script>
 </body>
 </html>
