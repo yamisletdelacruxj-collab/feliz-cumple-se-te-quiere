@@ -179,7 +179,7 @@
     <input type="file" id="input-foto" accept="image/*">
   </div>
 
-  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Pellizca o usa +/− para acercar y alejar</div>
+  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate todo lo que quieras</div>
 
   <script>
     const canvas = document.getElementById('galaxia');
@@ -188,7 +188,8 @@
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
-    let rotX = 0.62;
+    // Ángulo menos plano (0.46) para apreciar profundidad y volumen 3D
+    let rotX = 0.46;
     let rotY = 0.25;
     let panX = 0;
     let panY = 0;
@@ -214,38 +215,44 @@
       });
     }
 
-    // 2. CORAZÓN HUECO DE BORDE GRUESO EN AZUL CELESTE CLARITO Y BLANCO
+    // 2. CORAZÓN HUECO 3D CON MAYOR PROFUNDIDAD Y VOLUMEN
     const corazonParticulas = [];
-    for (let i = 0; i < 3800; i++) {
+    for (let i = 0; i < 3400; i++) {
       const t = Math.random() * Math.PI * 2;
       const grosor = 0.76 + Math.pow(Math.random(), 0.65) * 0.30;
       const escalaBase = 4.6;
       const x = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
       const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
-      const z = (Math.random() - 0.5) * 26;
+      // Mayor profundidad Z (56) para que el corazón se vea con volumen real al girarlo
+      const z = (Math.random() - 0.5) * 56;
 
       const coloresCorazon = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 2.2 + 0.8
+        size: Math.random() * 2.1 + 0.75
       });
     }
 
-    // 3. BRAZOS ESPIRALES GIGANTES Y MUY ANCHOS QUE OCUPAN TODA LA PANTALLA
+    // 3. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D Y SIN AMONTONAMIENTO
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 18000;
+    const totalParticulas = 11500; // Cantidad equilibrada para que respiren y no se amontonen
 
     for (let i = 0; i < totalParticulas; i++) {
-      const progreso = Math.pow(Math.random(), 0.7);
-      const radio = 50 + progreso * 780;
+      // Exponente 0.88 reparte las estrellas uniformemente sin apretarlas en el centro
+      const progreso = Math.pow(Math.random(), 0.88);
+      const radio = 75 + progreso * 780;
       const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
-      const giro = radio * 0.0095;
+      const giro = radio * 0.0085;
 
-      const anchoBrazo = (0.38 + progreso * 0.65);
-      const dispAngular = (Math.random() - 0.5) * anchoBrazo + (Math.random() - 0.5) * 0.35;
+      const anchoBrazo = (0.24 + progreso * 0.28);
+      const dispAngular = (Math.random() - 0.5) * anchoBrazo;
       const angulo = anguloBrazo + giro + dispAngular;
+
+      // Espesor vertical 3D (más alto hacia el centro y ondulado) para quitar el efecto plano
+      const espesorVertical = 55 * (1 - progreso * 0.55) + 18;
+      const altura3D = (Math.random() - 0.5) * espesorVertical + Math.sin(radio * 0.015) * 14 + 35;
 
       const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#a5f3fc'];
       const color = paleta[Math.floor(Math.random() * paleta.length)];
@@ -253,14 +260,13 @@
       galaxiaParticulas.push({
         radio,
         angulo,
-        y: (Math.random() - 0.5) * 18 + 38,
+        y: altura3D,
         vel: 0.002,
         color,
-        size: Math.random() * 1.9 + 0.6
+        size: Math.random() * 1.8 + 0.55
       });
     }
 
-    // Lista limpia lista para que agregues tus propios textos e imágenes
     const coloresTexto = ['#f0f9ff', '#ffffff', '#bae6fd', '#7dd3fc', '#a5f3fc', '#e0f2fe'];
     const elementosEspiral = [];
 
@@ -321,13 +327,13 @@
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.07;
 
-      // 1. Polvo estelar
+      // 1. Polvo estelar en 4 brazos con volumen 3D
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
         const gz = Math.sin(p.angulo) * p.radio;
         const pos = proyectar(gx, p.y, gz);
-        if (pos.escala > 0 && pos.x > -30 && pos.x < width + 30 && pos.y > -30 && pos.y < height + 30) {
+        if (pos.escala > 0 && pos.x > -40 && pos.x < width + 40 && pos.y > -40 && pos.y < height + 40) {
           ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, Math.max(0.55, p.size * pos.escala), 0, Math.PI * 2);
@@ -335,10 +341,10 @@
         }
       }
 
-      // 2. Corazón hueco brillante
+      // 2. Corazón hueco brillante con volumen 3D
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
-        if (pos.escala > 0) {
+        if (pos.escala > 0 && pos.x > -40 && pos.x < width + 40 && pos.y > -40 && pos.y < height + 40) {
           ctx.fillStyle = c.color;
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, Math.max(0.75, c.size * pos.escala), 0, Math.PI * 2);
@@ -419,8 +425,8 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      targetZoom += e.deltaY * -0.0018;
-      targetZoom = Math.min(Math.max(0.3, targetZoom), 5.0);
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      targetZoom = Math.min(Math.max(0.3, targetZoom * factor), 40.0);
     }, { passive: false });
 
     // --- CONTROLES TÁCTILES ---
@@ -456,7 +462,7 @@
           e.touches[0].clientY - e.touches[1].clientY
         );
         const factor = distActual / distanciaPellizcoInicial;
-        targetZoom = Math.min(Math.max(0.3, zoomInicialPellizco * factor), 5.0);
+        targetZoom = Math.min(Math.max(0.3, zoomInicialPellizco * factor), 40.0);
 
         const centroX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         const centroY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
@@ -474,11 +480,11 @@
 
     // --- BOTONES + Y - DE ZOOM ---
     document.getElementById('zoom-in').addEventListener('click', () => {
-      targetZoom = Math.min(targetZoom + 0.5, 5.0);
+      targetZoom = Math.min(targetZoom * 1.35, 40.0);
     });
 
     document.getElementById('zoom-out').addEventListener('click', () => {
-      targetZoom = Math.max(targetZoom - 0.5, 0.3);
+      targetZoom = Math.max(targetZoom * 0.74, 0.3);
     });
 
     window.addEventListener('resize', () => {
@@ -504,7 +510,7 @@
         contenido: txt,
         radio: 120 + Math.random() * 450,
         angulo: Math.random() * Math.PI * 2,
-        y: 26 + (Math.random() - 0.5) * 18,
+        y: 26 + (Math.random() - 0.5) * 28,
         vel: 0.002,
         color: colorAleatorio
       });
@@ -523,7 +529,7 @@
           img,
           radio: 120 + Math.random() * 450,
           angulo: Math.random() * Math.PI * 2,
-          y: 20,
+          y: 20 + (Math.random() - 0.5) * 24,
           vel: 0.002
         });
       };
