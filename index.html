@@ -116,19 +116,6 @@
       outline: none;
     }
 
-    .btn-azul {
-      width: 100%;
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
-      color: #021226;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      margin-bottom: 8px;
-    }
-
     .btn-foto {
       display: block;
       width: 100%;
@@ -138,6 +125,19 @@
       border-radius: 8px;
       background: rgba(186, 230, 253, 0.16);
       color: #f0f9ff;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-azul {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+      color: #021226;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
@@ -171,15 +171,16 @@
   </div>
 
   <div id="panel" class="oculto">
-    <h3>🩵 Personalizar Galaxia</h3>
-    <input type="text" id="input-frase" placeholder="Escribe tu frase aquí..." maxlength="40">
-    <button class="btn-azul" id="btn-agregar-frase">➕ Poner texto en la espiral</button>
+    <h3>🩵 Agregar a la Espiral</h3>
+    <input type="text" id="input-frase" placeholder="1. Escribe tu frase aquí..." maxlength="40">
 
-    <label class="btn-foto" for="input-foto">🖼️ Poner imagen / sticker</label>
+    <label class="btn-foto" id="label-foto" for="input-foto">🖼️ 2. Elegir imagen (opcional)</label>
     <input type="file" id="input-foto" accept="image/*">
+
+    <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
   </div>
 
-  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate todo lo que quieras</div>
+  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
   <script>
     const canvas = document.getElementById('galaxia');
@@ -188,7 +189,6 @@
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
-    // Ángulo menos plano (0.46) para apreciar profundidad y volumen 3D
     let rotX = 0.46;
     let rotY = 0.25;
     let panX = 0;
@@ -215,32 +215,154 @@
       });
     }
 
-    // 2. CORAZÓN HUECO 3D CON MAYOR PROFUNDIDAD Y VOLUMEN
+    // 2. PLANETAS REALES A LO LEJOS EN EL ESPACIO PROFUNDO
+    const planetasLejanos = [
+      { tipo: 'tierra', xPct: 0.13, yPct: 0.18, r: 22, flotarFase: 0.2 },
+      { tipo: 'luna', xPct: 0.23, yPct: 0.12, r: 10, flotarFase: 1.4 },
+      { tipo: 'jupiter', xPct: 0.85, yPct: 0.20, r: 30, flotarFase: 2.5 },
+      { tipo: 'saturno', xPct: 0.14, yPct: 0.82, r: 20, flotarFase: 3.7 },
+      { tipo: 'marte', xPct: 0.86, yPct: 0.78, r: 15, flotarFase: 4.9 }
+    ];
+
+    function dibujarPlanetaLejano(p, tiempo) {
+      const px = p.xPct * width - rotY * 18 + panX * 0.08;
+      const py = p.yPct * height - rotX * 14 + panY * 0.08 + Math.sin(tiempo * 0.6 + p.flotarFase) * 4;
+      const r = p.r;
+
+      ctx.save();
+
+      if (p.tipo === 'tierra') {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(0.55, '#0284c7');
+        grad.addColorStop(1, '#082f49');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(px - r * 0.25, py - r * 0.15, r * 0.45, r * 0.28, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(px + r * 0.3, py + r * 0.25, r * 0.35, r * 0.22, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(px, py - r * 0.55, r * 0.5, r * 0.12, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (p.tipo === 'luna') {
+        ctx.shadowColor = '#e2e8f0';
+        ctx.shadowBlur = 12;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.65, '#cbd5e1');
+        grad.addColorStop(1, '#334155');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+        ctx.beginPath();
+        ctx.arc(px - r * 0.25, py - r * 0.1, r * 0.22, 0, Math.PI * 2);
+        ctx.arc(px + r * 0.28, py + r * 0.25, r * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.tipo === 'jupiter') {
+        ctx.shadowColor = '#fdba74';
+        ctx.shadowBlur = 16;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#ffedd5');
+        grad.addColorStop(0.6, '#d97706');
+        grad.addColorStop(1, '#451a03');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.45)';
+        ctx.fillRect(px - r, py - r * 0.45, r * 2, r * 0.22);
+        ctx.fillRect(px - r, py + r * 0.12, r * 2, r * 0.26);
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.4)';
+        ctx.fillRect(px - r, py - r * 0.15, r * 2, r * 0.18);
+        ctx.restore();
+      } else if (p.tipo === 'saturno') {
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 2.1, r * 0.55, -0.32, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowColor = '#fde68a';
+        ctx.shadowBlur = 14;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#fef9c3');
+        grad.addColorStop(0.6, '#eab308');
+        grad.addColorStop(1, '#422006');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.8)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 2.1, r * 0.55, -0.32, 0, Math.PI);
+        ctx.stroke();
+      } else if (p.tipo === 'marte') {
+        ctx.shadowColor = '#f87171';
+        ctx.shadowBlur = 14;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#fecaca');
+        grad.addColorStop(0.6, '#dc2626');
+        grad.addColorStop(1, '#450a0a');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // 3. CORAZÓN HUECO 3D DELGADO Y FINO
     const corazonParticulas = [];
-    for (let i = 0; i < 3400; i++) {
+    for (let i = 0; i < 2300; i++) {
       const t = Math.random() * Math.PI * 2;
-      const grosor = 0.76 + Math.pow(Math.random(), 0.65) * 0.30;
+      const grosor = 0.91 + Math.random() * 0.09;
       const escalaBase = 4.6;
       const x = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
       const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
-      // Mayor profundidad Z (56) para que el corazón se vea con volumen real al girarlo
-      const z = (Math.random() - 0.5) * 56;
+      const z = (Math.random() - 0.5) * 20;
 
       const coloresCorazon = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 2.1 + 0.75
+        size: Math.random() * 1.6 + 0.6
       });
     }
 
-    // 3. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D Y SIN AMONTONAMIENTO
+    // 4. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 11500; // Cantidad equilibrada para que respiren y no se amontonen
+    const totalParticulas = 11500;
 
     for (let i = 0; i < totalParticulas; i++) {
-      // Exponente 0.88 reparte las estrellas uniformemente sin apretarlas en el centro
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 75 + progreso * 780;
       const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
@@ -250,7 +372,6 @@
       const dispAngular = (Math.random() - 0.5) * anchoBrazo;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      // Espesor vertical 3D (más alto hacia el centro y ondulado) para quitar el efecto plano
       const espesorVertical = 55 * (1 - progreso * 0.55) + 18;
       const altura3D = (Math.random() - 0.5) * espesorVertical + Math.sin(radio * 0.015) * 14 + 35;
 
@@ -281,11 +402,16 @@
       const y2 = y * cosX - z1 * sinX;
       const z2 = z1 * cosX + y * sinX;
 
-      const fov = 620 * zoom;
-      const escala = fov / (fov + z2 + 340);
+      const fov = 620;
+      const distanciaCamara = 380 / zoom;
+      const prof = fov + z2 + distanciaCamara;
+
+      if (prof <= 15) return { escala: -1 };
+
+      const escala = (fov / prof) * Math.pow(zoom, 0.55);
       return {
-        x: width / 2 + panX + x1 * escala,
-        y: height / 2 + panY + y2 * escala,
+        x: width / 2 + panX * Math.min(zoom, 3) + x1 * escala,
+        y: height / 2 + panY * Math.min(zoom, 3) + y2 * escala,
         escala,
         z: z2
       };
@@ -308,6 +434,10 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+
+      for (const pl of planetasLejanos) {
+        dibujarPlanetaLejano(pl, tiempo);
+      }
 
       if (!arrastrando && distanciaPellizcoInicial === null) {
         rotY += 0.0022;
@@ -333,26 +463,26 @@
         const gx = Math.cos(p.angulo) * p.radio;
         const gz = Math.sin(p.angulo) * p.radio;
         const pos = proyectar(gx, p.y, gz);
-        if (pos.escala > 0 && pos.x > -40 && pos.x < width + 40 && pos.y > -40 && pos.y < height + 40) {
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
           ctx.fillStyle = p.color;
           ctx.beginPath();
-          ctx.arc(pos.x, pos.y, Math.max(0.55, p.size * pos.escala), 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, Math.max(0.55, Math.min(p.size * pos.escala, 14)), 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 2. Corazón hueco brillante con volumen 3D
+      // 2. Corazón hueco delgado y brillante
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
-        if (pos.escala > 0 && pos.x > -40 && pos.x < width + 40 && pos.y > -40 && pos.y < height + 40) {
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
           ctx.fillStyle = c.color;
           ctx.beginPath();
-          ctx.arc(pos.x, pos.y, Math.max(0.75, c.size * pos.escala), 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, Math.max(0.65, Math.min(c.size * pos.escala, 14)), 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 3. Frases e imágenes que agregues
+      // 3. Recuerdos (texto + imagen juntos, solo texto, o solo imagen)
       const renderItems = [];
       for (const item of elementosEspiral) {
         item.angulo += item.vel;
@@ -367,10 +497,31 @@
       renderItems.sort((a, b) => b.pos.z - a.pos.z);
 
       for (const el of renderItems) {
-        if (el.item.tipo === 'texto') {
-          ctx.save();
-          ctx.translate(el.pos.x, el.pos.y);
-          ctx.scale(el.pos.escala, el.pos.escala);
+        ctx.save();
+        ctx.translate(el.pos.x, el.pos.y);
+        ctx.scale(el.pos.escala, el.pos.escala);
+
+        const tieneImagen = el.item.img && el.item.img.complete;
+        const tieneTexto = el.item.contenido && el.item.contenido.length > 0;
+
+        if (tieneImagen && tieneTexto) {
+          // Imagen arriba y frase justo debajo formando un solo recuerdo unido
+          const w = 68;
+          const h = (el.item.img.height / el.item.img.width) * w;
+          ctx.drawImage(el.item.img, -w / 2, -h / 2 - 10, w, h);
+
+          ctx.font = 'bold 14px Segoe UI, sans-serif';
+          ctx.fillStyle = el.item.color;
+          ctx.shadowColor = '#bae6fd';
+          ctx.shadowBlur = 9;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(el.item.contenido, 0, h / 2 - 4);
+        } else if (tieneImagen) {
+          const w = 68;
+          const h = (el.item.img.height / el.item.img.width) * w;
+          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
+        } else if (tieneTexto) {
           ctx.font = 'bold 15px Segoe UI, sans-serif';
           ctx.fillStyle = el.item.color;
           ctx.shadowColor = '#bae6fd';
@@ -378,16 +529,9 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(el.item.contenido, 0, 0);
-          ctx.restore();
-        } else if (el.item.tipo === 'imagen' && el.item.img.complete) {
-          ctx.save();
-          ctx.translate(el.pos.x, el.pos.y);
-          ctx.scale(el.pos.escala, el.pos.escala);
-          const w = 65;
-          const h = (el.item.img.height / el.item.img.width) * w;
-          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
-          ctx.restore();
         }
+
+        ctx.restore();
       }
 
       requestAnimationFrame(animar);
@@ -425,8 +569,8 @@
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.18 : 0.85;
-      targetZoom = Math.min(Math.max(0.3, targetZoom * factor), 40.0);
+      const factor = e.deltaY < 0 ? 1.25 : 0.8;
+      targetZoom = Math.min(Math.max(0.28, targetZoom * factor), 120.0);
     }, { passive: false });
 
     // --- CONTROLES TÁCTILES ---
@@ -462,7 +606,7 @@
           e.touches[0].clientY - e.touches[1].clientY
         );
         const factor = distActual / distanciaPellizcoInicial;
-        targetZoom = Math.min(Math.max(0.3, zoomInicialPellizco * factor), 40.0);
+        targetZoom = Math.min(Math.max(0.28, zoomInicialPellizco * factor), 120.0);
 
         const centroX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         const centroY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
@@ -480,11 +624,11 @@
 
     // --- BOTONES + Y - DE ZOOM ---
     document.getElementById('zoom-in').addEventListener('click', () => {
-      targetZoom = Math.min(targetZoom * 1.35, 40.0);
+      targetZoom = Math.min(targetZoom * 1.5, 120.0);
     });
 
     document.getElementById('zoom-out').addEventListener('click', () => {
-      targetZoom = Math.max(targetZoom * 0.74, 0.3);
+      targetZoom = Math.max(targetZoom * 0.67, 0.28);
     });
 
     window.addEventListener('resize', () => {
@@ -492,49 +636,55 @@
       height = canvas.height = window.innerHeight;
     });
 
-    // --- PANEL DE EDICIÓN ---
+    // --- PANEL PARA UNIR TEXTO + IMAGEN (Y REPETIR CON OTROS) ---
     const btnMenu = document.getElementById('btn-menu');
     const panel = document.getElementById('panel');
     const inputFrase = document.getElementById('input-frase');
-    const btnAgregarFrase = document.getElementById('btn-agregar-frase');
     const inputFoto = document.getElementById('input-foto');
+    const labelFoto = document.getElementById('label-foto');
+    const btnPublicar = document.getElementById('btn-publicar');
+
+    let imagenSeleccionadaURL = null;
 
     btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
-
-    btnAgregarFrase.addEventListener('click', () => {
-      const txt = inputFrase.value.trim();
-      if (!txt) return;
-      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
-      elementosEspiral.push({
-        tipo: 'texto',
-        contenido: txt,
-        radio: 120 + Math.random() * 450,
-        angulo: Math.random() * Math.PI * 2,
-        y: 26 + (Math.random() - 0.5) * 28,
-        vel: 0.002,
-        color: colorAleatorio
-      });
-      inputFrase.value = '';
-    });
 
     inputFoto.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const img = new Image();
-        img.src = ev.target.result;
-        elementosEspiral.push({
-          tipo: 'imagen',
-          img,
-          radio: 120 + Math.random() * 450,
-          angulo: Math.random() * Math.PI * 2,
-          y: 20 + (Math.random() - 0.5) * 24,
-          vel: 0.002
-        });
+        imagenSeleccionadaURL = ev.target.result;
+        labelFoto.textContent = '✅ Imagen lista (cambiar)';
       };
       reader.readAsDataURL(file);
+    });
+
+    btnPublicar.addEventListener('click', () => {
+      const txt = inputFrase.value.trim();
+      if (!txt && !imagenSeleccionadaURL) return;
+
+      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
+      let imgObj = null;
+      if (imagenSeleccionadaURL) {
+        imgObj = new Image();
+        imgObj.src = imagenSeleccionadaURL;
+      }
+
+      elementosEspiral.push({
+        contenido: txt,
+        img: imgObj,
+        radio: 130 + Math.random() * 440,
+        angulo: Math.random() * Math.PI * 2,
+        y: 22 + (Math.random() - 0.5) * 26,
+        vel: 0.002,
+        color: colorAleatorio
+      });
+
+      // Limpiar campos para poder agregar el siguiente par de foto + frase
+      inputFrase.value = '';
       inputFoto.value = '';
+      imagenSeleccionadaURL = null;
+      labelFoto.textContent = '🖼️ 2. Elegir imagen (opcional)';
     });
 
     animar();
